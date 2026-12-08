@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problem Canvas</title>
+<meta name="claude:search" content="A step-by-step Problem Canvas form that student teams fill in to prepare a startup Pitch Day presentation about a problem worth solving, backed by data. Students rate their problem on a weighted scorecard aligned to university strategy pillars, see a live verdict, and download the finished canvas as a PDF. Black and yellow layout with a step list, one-column form and live score panel; similar to a lean canvas or problem validation worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, encouraging coach for first-time founders; clear instructions, no hype.
+   IDEA: a printed workshop worksheet from an incubator: numbered sheet, ruled fields, a scoring strip in the margin.
+   PICTURE: the working form itself, with the live verdict strip beside it.
+   COLOUR and TYPE: UNSW yellow #FFE600 and black lead in flat bands; white paper; Inter Tight titles, Inter body.
+   LAYOUT: black top band, step list left, one calm form column, sticky score panel right; stacks to steps, form, score on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--paper:light-dark(#f5f5f0,#1c1c1c);--ink:light-dark(#141414,#f1f1ec);--mute:light-dark(#5a5a5a,#a9a9a3);--rule:light-dark(#dcdcd5,#343434);--y:#FFE600;--k:#111;--good:light-dark(#17784c,#5fd39a);--warn:light-dark(#8a5a00,#f0b84a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+header.top{background:var(--k);color:#fff;padding:14px max(4vw,16px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mark{background:var(--y);color:var(--k);font:800 15px "Inter Tight";padding:6px 10px;border-radius:3px}
+.top .org{font-size:14px;color:#ddd}.top .sp{flex:1}
+.top button{background:transparent;color:#fff;border:1px solid #555}
+.hero{background:var(--y);color:var(--k);padding:clamp(22px,3.5vw,44px) max(4vw,16px)}
+.hero h1{font-size:clamp(30px,4vw,46px);max-width:24ch}
+.hero p{max-width:62ch;margin:10px 0 0;font-size:17px}
+.hero .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero .pills span{border:1.5px solid var(--k);border-radius:99px;padding:3px 11px;font-size:14px}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr) 290px;gap:clamp(16px,2.6vw,36px);max-width:1320px;margin:0 auto;padding:26px max(4vw,16px) 60px}
+nav.steps{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:2px}
+nav.steps a{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:15px;min-height:44px;align-items:center}
+nav.steps a:hover{background:var(--paper)}
+nav.steps a.on{background:var(--k);color:#fff}
+nav.steps small{font-size:13px;color:var(--mute)}nav.steps a.on small{color:var(--y)}
+main h2{font-size:clamp(28px,3.2vw,38px)}
+.intro{color:var(--mute);max-width:64ch;margin:8px 0 22px}
+.f{margin:0 0 20px}
+.f label,.lab{display:block;font-weight:600;margin-bottom:4px}
+.req{color:var(--bad);white-space:nowrap}
+.hint{font-size:14px;color:var(--mute);margin:-2px 0 6px}
+input,textarea,select{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:6px;padding:10px 12px;min-height:44px}
+textarea{min-height:92px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:1px;border-color:var(--k)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:9px 16px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+a.btn{display:inline-flex;align-items:center;font:600 15px Inter,sans-serif;min-height:44px;padding:9px 16px;border-radius:6px;border:1.5px solid var(--rule);color:var(--ink);text-decoration:none}a.btn.pri,button.pri{background:var(--k);color:var(--y);border-color:var(--k)}
+button.ghost{border-color:var(--rule)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;gap:8px;align-items:center;font-weight:500;border:1.5px solid var(--rule);border-radius:6px;padding:8px 12px;min-height:44px;cursor:pointer;margin:0}
+.chips input{width:auto;min-height:0}
+.chips label:has(input:checked){border-color:var(--ink);background:var(--paper)}
+.counters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.counter{border:1.5px solid var(--rule);border-radius:8px;padding:10px 12px}
+.counter b{display:block}.counter small{color:var(--mute);font-size:13px;display:block;margin-bottom:6px}
+.counter input{width:7em}
+.dp{display:grid;grid-template-columns:8em minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.dp button{padding:0}
+.crit{border-top:1.5px solid var(--rule);padding:18px 0 6px}
+.crit h3{font-size:19px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.tag{font:600 12px Inter;background:var(--y);color:var(--k);border-radius:3px;padding:2px 7px}
+.crit .q{color:var(--mute);margin:4px 0 10px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-weight:400;font-size:13.5px;line-height:1.3;padding:8px;border-color:var(--rule);min-height:96px}
+.scale button b{font:700 18px "Inter Tight";margin-bottom:4px}
+.scale button.on{background:var(--k);color:#fff;border-color:var(--k)}
+.scale button.on b{color:var(--y)}
+.ev{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:14px}
+.ev button{min-height:36px;padding:5px 11px;font-size:13.5px;border-color:var(--rule)}
+.ev button.on{border-color:var(--ink);background:var(--paper)}
+aside.score{position:sticky;top:16px;align-self:start;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.verd{background:var(--k);color:#fff;padding:16px}
+.verd small{color:#bbb;font-size:13px}
+.verd .v{font:800 30px "Inter Tight";color:var(--y);margin:2px 0}
+.verd p{margin:4px 0 0;font-size:14px;color:#e4e4e4}
+.nums{display:grid;grid-template-columns:1fr 1fr;border-bottom:1.5px solid var(--rule)}
+.nums div{padding:12px 16px}.nums div+div{border-left:1.5px solid var(--rule)}
+.nums b{font:800 32px "Inter Tight";display:block}.nums span{font-size:13px;color:var(--mute)}
+.lens{padding:12px 16px;border-bottom:1.5px solid var(--rule)}
+.lrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.4em;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
+.bar{height:9px;background:var(--paper);border-radius:2px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--rule)}.bar i+i{background:var(--ink)}
+.lrow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.gates{padding:12px 16px;font-size:14px}
+.gates div{display:flex;gap:8px;margin:5px 0}
+.ok{color:var(--good);font-weight:700}.no{color:var(--mute)}
+.navbtn{display:flex;justify-content:space-between;gap:10px;margin-top:28px;padding-top:18px;border-top:1.5px solid var(--rule);flex-wrap:wrap}
+.note{background:var(--paper);border-left:4px solid var(--y);padding:12px 14px;border-radius:4px;margin:0 0 18px;font-size:15px}
+.list{margin:6px 0 18px;padding-left:20px}
+.big{font:800 clamp(40px,6vw,64px) "Inter Tight";line-height:1}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;border-bottom:1px solid var(--rule);padding:8px 6px;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--k);color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:16px;z-index:5}
+.modal.show{display:grid}.modal>div{background:var(--bg);border-radius:10px;padding:20px;max-width:420px}
+footer{background:var(--k);color:#ccc;padding:18px max(4vw,16px);font-size:14px}
+@media(max-width:1100px){.wrap{grid-template-columns:200px minmax(0,1fr)}aside.score{grid-column:2;position:static}}
+@media(max-width:720px){.wrap{grid-template-columns:minmax(0,1fr)}aside.score{grid-column:1}
+ nav.steps{position:static;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}nav.steps a{flex:none;scroll-snap-align:start}nav.steps small{display:none}
+ .scale{grid-template-columns:minmax(0,1fr)}.scale button{min-height:44px;flex-direction:row;gap:10px;align-items:center}.scale button b{margin:0}
+ .grid2,.counters{grid-template-columns:minmax(0,1fr)}.dp{grid-template-columns:minmax(0,1fr) 44px}.dp input:nth-child(2),.dp input:nth-child(3){grid-column:1}}
+@media(max-width:600px){.hero p{font-size:16px}.hero .pills{display:none}.top .org{flex-basis:100%;order:2}.top .sp{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><span class="mark">UNSW</span><span class="org">UNSW Bengaluru · Innovation &amp; Entrepreneurship Incubator</span><span class="sp"></span><button id="exBtn" type="button">Open worked example</button><button id="newBtn" type="button">Start fresh</button></header>
+<section class="hero"><h1>Find a problem worth solving, and prove it matters.</h1>
+<p>Fill in this canvas to prepare your Pitch Day presentation. Focus on the problem and the data behind it, not a finished solution. Your answers save in this browser as you type, and the PDF is made on your device.</p>
+<div class="pills"><span>About 30 minutes</span><span>Saves as you type</span><span>Scored against the Progress for All pillars</span></div></section>
+<div class="wrap"><nav class="steps" id="steps" aria-label="Canvas steps"></nav><main id="main"></main><aside class="score" id="score" aria-live="polite"></aside></div>
+<footer>Problem Canvas for UNSW Bengaluru Pitch Day. Built around UNSW's strategy, <a style="color:var(--y)" href="https://www.unsw.edu.au/strategy/pillars">Progress for All and its strategic pillars</a>. No account and no server: your canvas stays on this device unless you share the PDF or export file.</footer>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div><h3 style="font-size:22px">Clear this canvas?</h3><p>Everything you have typed and rated will be removed from this browser. Export a file first if you want to keep it.</p><div class="row"><button class="pri" id="mYes" type="button">Clear it</button><button class="ghost" id="mNo" type="button">Keep it</button></div></div></div>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<script>
+{
+/* ---------- framework ---------- */
+const LEVELS=[{n:'Assumed',f:.5,d:'Your belief, untested'},{n:'Heard',f:.75,d:'People in the segment told you'},{n:'Seen',f:.9,d:'You watched it happen'},{n:'Proven',f:1,d:'Hard data, payment or commitment'}];
+const FOCUS=['Sustainable society and planet','Economic and social prosperity','Healthy lives','Resilience, security and cohesion'];
+const PATHWAYS=['Accessible education','Research, innovation and translation','Convening across sectors','A culture united by purpose','Inspiring environments and trusted systems'];
+const LENSES={need:'Need and evidence',impact:'Progress for All',industry:'Industry',founder:'Founder and angel',rd:'R&D feasibility',scope:'Realistic scope'};
+const SHORT={need:'Need',impact:'Impact',industry:'Industry',founder:'Founder',rd:'R&D',scope:'Scope'};
+const C=[
+{k:'pain',lens:'need',name:'Severity',w:3,p:'Core',q:'How badly does it hurt the people who have it?',a:['A minor annoyance they shrug off.','Noticeable, but only mentioned when asked.','A real, regular cost they raise unprompted.','Serious. They have already tried several fixes.','Urgent. They are looking for a solution right now.']},
+{k:'freq',lens:'need',name:'Frequency',w:2,p:'Core',q:'How often do they run into it?',a:['Once a year or less.','A few times a year.','Monthly.','Weekly.','Daily, or every time they do the core task.']},
+{k:'data',lens:'need',name:'Supporting data',w:3,p:'Core',q:'How well does data show that the problem is real and big?',a:['Opinion only, no data.','One anecdote or an unsourced number.','Some credible secondary data.','Credible secondary data plus your own survey or interview numbers.','Several independent sources and your own data agree on its size.']},
+{k:'spend',lens:'need',name:'Existing spend',w:2,p:'Core',q:'What do they spend on it today, in time or money?',a:['Nothing at all.','Occasional manual effort.','A patched-together workaround: spreadsheets, chat groups, a helper.','Dedicated staff time or a paid freelancer.','Already paying for a tool or service they dislike.']},
+{k:'focus',lens:'impact',name:'Focus-area impact',w:3,p:'Focus areas 6 to 9',q:'How directly would solving it advance a UNSW impact focus area?',a:['No clear link to any focus area.','A loose, indirect link.','A clear link to one focus area.','A strong, measurable contribution to one focus area.','A measurable contribution to one focus area, with benefits for others too.']},
+{k:'incl',lens:'impact',name:'Progress for all',w:2,p:'Progress for All',q:'Who benefits, and does it reach people who are usually left out?',a:['A narrow group that is already well served.','Mostly the well served; access is not considered.','A broad group; access barriers are considered.','Designed to reach underserved people, and kept affordable and accessible.','Underserved people are the main beneficiaries and helped define the problem.']},
+{k:'measure',lens:'impact',name:'Measurable outcome',w:1,p:'Focus areas 6 to 9',q:'Could you show the change if the problem were solved?',a:['No way to tell if it worked.','A vague goal.','One outcome you could measure.','A baseline and target for one outcome.','Baselines and targets for social and economic outcomes, with a method.']},
+{k:'reach',lens:'industry',name:'Reachability',w:2,p:'Pathway 3',q:'Can you get in front of these people cheaply?',a:['You do not know where they gather.','Only through expensive channels.','Cold outreach works, with effort.','A clear community or channel exists.','You could talk to 20 of them this week.']},
+{k:'convene',lens:'industry',name:'Cross-sector partners',w:2,p:'Pathway 3',q:'Can you bring the right partners together around this problem?',a:['No partners identified.','Partners named but not contacted.','Contact with one sector: industry, government, community or academia.','Interest from partners in two or more sectors.','Partners from several sectors actively helping, locally or globally.']},
+{k:'reg',lens:'industry',name:'Regulatory path',w:1,p:'Pathway 5',q:'How much approval stands between you and a first pilot?',a:['Licences or approvals needed before anything.','Heavy compliance work up front.','Some compliance, manageable in parallel.','Light paperwork only.','No special approvals needed.']},
+{k:'edge',lens:'founder',name:'Founder edge',w:2,p:'Pathway 4',q:'Why is your team the one to solve it?',a:['Outsiders with no insight or access.','General interest only.','Relevant skills or some exposure to the domain.','Deep exposure, or warm access to the people affected.','You lived it and hold an insight others miss.']},
+{k:'signal',lens:'founder',name:'Early signal',w:1,p:'Pathway 4',q:'What have people done, not just said?',a:['Nothing yet.','Positive conversations only.','Follow-ups or a waitlist.','Pilots, letters of support or letters of intent.','Paying users, pre-orders or a committed partner.']},
+{k:'drive',lens:'founder',name:'Purpose and staying power',w:1,p:'Pathway 4',q:'Would your team keep at this for years?',a:['It only looks like a quick win.','Mild interest.','Interested in the space.','Driven by these people and this problem.','You would work on it for a decade, through pivots.']},
+{k:'feas',lens:'rd',name:'Technical feasibility',w:2,p:'Pathway 2',q:'Could it be solved with what exists today?',a:['Needs a scientific breakthrough.','Relies on unproven research.','Proven in research, not yet in practice.','Proven technology, hard integration.','Buildable with existing, proven methods.']},
+{k:'novel',lens:'rd',name:'Research and novelty',w:2,p:'Pathway 2',q:'Does it create or apply new knowledge?',a:['Copies an existing solution.','A minor twist on what exists.','A fresh application of known research.','Draws on current research with a clear new angle.','Translates new research, possibly with UNSW researchers, in a way others have not.']},
+{k:'speed',lens:'scope',name:'Speed to first test',w:1,p:'Pathway 5',q:'How fast can you test something with real people?',a:['A year or more.','About six months.','About three months.','About a month.','Two weeks, even as a manual service.']},
+{k:'fit',lens:'scope',name:'Simple first version',w:1,p:'Pathway 5',q:'Can your team build a simple, effective first version now?',a:['Needs a large team and major funding first.','Needs significant funding first.','Needs a small team and modest funding.','Your team can do it with a small grant.','Your team can do it now, with no funding.']}];
+const MAXW=C.reduce((s,c)=>s+c.w*5,0);
+const TRL=['TRL 1 · Basic principles observed','TRL 2 · Concept formulated','TRL 3 · Proof of concept','TRL 4 · Validated in the lab','TRL 5 · Validated in a relevant environment','TRL 6 · Demonstrated in a relevant environment','TRL 7 · Prototype in real use','TRL 8 · System complete and qualified','TRL 9 · Proven in operation','Not a technology problem'];
+const T=(k,label,o={})=>({k,t:'textarea',label,...o}),X=(k,label,o={})=>({k,t:'text',label,...o});
+const STEPS=[
+{id:'basics',title:'The basics',intro:'Name the problem, the team behind it, and pin the problem down: who has it, what it is, when it happens and why it matters. Describe the struggle, not your solution.',fields:[
+ X('title','Problem title',{req:1,ph:'Missed diabetes follow-ups at urban health centres'}),
+ X('oneliner','One-line summary',{hint:'One sentence a stranger understands.',ph:'Patients with diabetes drop out of care after their first visit, and nobody notices until they are back in hospital.'}),
+ X('names','Team members',{req:1,ph:'Full names, comma separated'}),{k:'email',t:'email',label:'Contact email',ph:'you@example.com'},
+ X('program','Program and year',{ph:'BSc Computer Science, Year 1'}),
+ {k:'industry',t:'select',label:'Industry',opts:['Health and wellbeing','Education','Climate and energy','Agriculture and food','Water and sanitation','Fintech and inclusion','Mobility and logistics','Retail and commerce','Manufacturing','Enterprise software','Media and creators','Government and civic','Deep tech','Other']},
+ {k:'stage',t:'select',label:'Stage',opts:['Idea only','Researching the problem','Interviewing people','Validated with data']},
+ X('geo','Where the problem is',{ph:'Bengaluru first, then urban Karnataka'}),
+ T('who','Who has this problem?',{req:1,hint:'A group specific enough that you could name ten real people in it.'}),
+ T('what','What is the problem?',{req:1,hint:'The struggle, as they would describe it.'}),
+ T('where','Where and when does it happen?',{req:1,hint:'The moment, the trigger, the place.'}),
+ T('why','Why does it matter, and why is it still unsolved?',{req:1,hint:'The consequence, and the root cause that current options miss.'}),
+ T('statement','Problem statement',{hint:'One tight paragraph. Use "Draft from answers above", then sharpen it.',draft:1})]},
+{id:'need',title:'Need and evidence',intro:'Show that the need is real, with data. Count only conversations with people who have the problem, about what they did, not what they think of your idea.',fields:[
+ T('alternatives','Current alternatives and workarounds',{hint:'What they do today, and why it falls short.'}),
+ T('cost','Cost of the problem',{hint:'Put a number on it: rupees, hours, health, risk or people lost.'}),
+ {k:'datapoints',t:'data',label:'Key data that shows the problem matters',hint:'Each figure with what it shows and where it comes from. Aim for at least two sources.'},
+ T('quote','Strongest quote from someone with the problem',{hint:'Word for word, from a real conversation.'}),
+ {k:'log',t:'counters',label:'Evidence log',items:[['interviewed','Interviewed','People with the problem you spoke to'],['confirmed','Confirmed the pain','Described a recent, specific case'],['paying','Spend on a workaround','Put time or money into it today'],['committed','Committed','Pilot, letter of support or pre-order']]}],crit:['pain','freq','data','spend']},
+{id:'impact',title:'Progress for All',intro:'UNSW\'s strategy, Progress for All, asks how our work helps people and the planet. Show which impact focus area your problem serves, who benefits, and how you would know it worked.',fields:[
+ {k:'focusarea',t:'select',label:'Primary impact focus area',req:1,opts:FOCUS},
+ {k:'pathways',t:'multi',label:'Impact pathways this project uses',hint:'Pick the ones that genuinely apply.',opts:PATHWAYS},
+ T('beneficiaries','Who benefits, including people usually left out',{hint:'Think about income, gender, language, disability, location.'}),
+ T('barriers','Access barriers and how you would lower them',{hint:'Cost, connectivity, literacy, trust.'}),
+ T('outcome','Outcome you would measure',{hint:'Today\'s baseline and the target, with a number.'}),
+ T('harm','Possible harms or trade-offs',{hint:'Who could be worse off, and the environmental cost.'})],crit:['focus','incl','measure']},
+{id:'industry',title:'Industry',intro:'Place the problem inside its industry: how money, people and rules already move around it, and who you would need on your side.',fields:[
+ T('valuechain','Position in the value chain',{hint:'Who supplies, who pays, who uses, and where the problem sits.'}),
+ T('stakeholders','Key stakeholders',{hint:'Decision makers, influencers, gatekeepers.'}),
+ T('incumbents','Incumbents and competitors',{hint:'Who tries to solve this today, and where they fall short.'}),
+ T('partners','Partners to bring together',{hint:'Industry, government, NGOs, community groups, researchers.'}),
+ T('regulation','Regulation and compliance',{hint:'Rules that help, block or force change.'}),
+ T('trends','Why now',{hint:'The shift in technology, policy or behaviour that opens this up.'})],crit:['reach','convene','reg']},
+{id:'founder',title:'Founder and angel',intro:'Early backers bet on people. Show why your team, what you know that others miss, and what proof you could show in six months.',fields:[
+ T('founderfit','Why you',{hint:'Experience, access, obsession.'}),T('team','Team and gaps',{hint:'Who is on it, and the skill you most need to add.'}),
+ T('insight','Your non-obvious insight',{hint:'What you believe about this problem that most people do not.'}),
+ T('signals','Early signals so far',{hint:'Actions people took: follow-ups, waitlists, pilots, letters.'}),
+ T('milestones','Milestones for a first backer',{hint:'What you would show an angel or grant panel in six months.'}),
+ T('risks','Top risks',{hint:'Market, execution, technical, regulatory.'}),
+ T('support','Support you need from the incubator',{hint:'Mentors, labs, data access, introductions.'})],crit:['edge','signal','drive']},
+{id:'rd',title:'R&D feasibility',intro:'Some problems need research before a product. Be honest about how much, because research time is time away from the people with the problem.',fields:[
+ {k:'trl',t:'select',label:'Technology readiness level',opts:TRL},
+ T('techchallenge','Core technical challenge',{hint:'The hardest technical part of solving this.'}),
+ T('sota','State of the art',{hint:'The best existing approaches, papers or products, and where they fall short.'}),
+ T('unknowns','Key unknowns',{hint:'What you do not know yet, and how you will find out.'}),
+ T('dataip','Data, IP and infrastructure',{hint:'Datasets, patents, compute or hardware you need.'}),
+ T('research','Research to connect with',{hint:'UNSW research groups, labs or papers that could help.'})],crit:['feas','novel']},
+{id:'scope',title:'Realistic scope',intro:'Cut the problem down to what this team can test in 90 days, and decide now what result would make you walk away.',fields:[
+ T('mvp','Smallest version that delivers the outcome',{req:1,hint:'Manual or no-code versions count.'}),
+ T('outscope','Out of scope for now'),T('constraints','Constraints',{hint:'Time, team, budget, access, exams.'}),
+ {k:'plan',t:'plan'},
+ T('assumption','Riskiest assumption',{req:1,hint:'The belief that sinks this problem if it is wrong.'}),
+ T('test','Cheapest test of that assumption',{hint:'Something you could run this week.'}),
+ T('kill','Walk-away criteria',{hint:'The result that would make you drop or reframe this problem.'})],crit:['speed','fit']},
+{id:'scorecard',title:'Scorecard',intro:'Your verdict, worked out from every rating and the evidence behind it. Ratings tagged Assumed count for half; Proven counts in full.'},
+{id:'review',title:'Review and PDF',intro:'Check what is missing, then download your canvas as a PDF to submit for Pitch Day.'}];
+
+/* ---------- state ---------- */
+const KEY='unswb-problem-canvas-v1';
+const mkId=()=>{const d=new Date(),ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=ch[Math.floor(Math.random()*ch.length)];return'PC-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+'-'+s};
+const blank=()=>({v:1,id:mkId(),created:new Date().toISOString(),f:{},data:[{fig:'',what:'',src:''}],pathways:[],log:{interviewed:0,confirmed:0,paying:0,committed:0},scores:{},conf:{}});
+let c;try{c=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!c||c.v!==1)c=blank();
+const save=()=>{c.updated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)};
+
+/* ---------- scoring ---------- */
+const fac=k=>LEVELS[+c.conf[k]||0].f;
+function score(list=C){let mx=0,cl=0,ev=0,fl=0;list.forEach(r=>{const s=+c.scores[r.k]||0;if(s)fl++;mx+=r.w*5;cl+=r.w*s;ev+=r.w*s*fac(r.k)});return{claimed:Math.round(cl/mx*100),evidenced:Math.round(ev/mx*100),filled:fl,total:list.length}}
+const lensScores=()=>Object.keys(LENSES).map(k=>({k,...score(C.filter(r=>r.lens===k))}));
+const srcCount=()=>(c.data||[]).filter(d=>d.fig.trim()&&d.src.trim()).length;
+function gates(){const L=c.log,rate=L.interviewed?L.confirmed/L.interviewed:0,s=k=>+c.scores[k]||0;return[
+ {n:'Real pain',d:'Severity rated 4 or 5.',ok:s('pain')>=4},
+ {n:'Backed by data',d:'Supporting data rated 3 or more, with at least two sourced figures.',ok:s('data')>=3&&srcCount()>=2},
+ {n:'Heard from people',d:'At least 10 interviews, with 60% or more confirming the pain.',ok:L.interviewed>=10&&rate>=.6},
+ {n:'Progress for All',d:'A focus area chosen, with focus-area impact and inclusion both rated 3 or more.',ok:!!c.f.focusarea&&s('focus')>=3&&s('incl')>=3},
+ {n:'Reachable',d:'Reachability rated 3 or more.',ok:s('reach')>=3}]}
+function verdict(){const s=score(),g=gates(),open=g.filter(x=>!x.ok).length;
+ if(s.filled<s.total)return{k:'draft',n:'Draft',d:`Rate all ${s.total} criteria to get a verdict (${s.filled} of ${s.total} done).`};
+ if((+c.scores.pain||0)<=2)return{k:'re',n:'Reframe',d:'Low pain. Look for a group where the problem hurts more, or a sharper version of it.'};
+ if(!open&&s.evidenced>=70)return{k:'go',n:'Pitch-ready',d:'Passes every gate on real evidence. Bring this problem to the panel.'};
+ if(s.claimed>=65)return{k:'val',n:'Gather evidence',d:open?`Strong on paper, but ${open} gate${open==1?'':'s'} still open. Collect data before Pitch Day.`:'Every gate passes, but too much rests on assumptions. Firm up your evidence to reach 70.'};
+ if(s.claimed>=45)return{k:'re',n:'Reframe',d:'Middling. Narrow the group or find a more painful version of the problem.'};
+ return{k:'drop',n:'Rethink',d:'Too many weak spots. Consider a different problem.'}}
+function nextStep(){const v=verdict(),L=c.log,s=score();
+ if(v.k==='draft')return'Finish the ratings, then come back for a verdict.';
+ if(srcCount()<2)return'Add at least two figures with sources that show the problem matters.';
+ if(L.interviewed<10)return`Talk to ${10-L.interviewed} more people about the last time this happened to them.`;
+ if(L.confirmed/L.interviewed<.6)return'The pain is not confirmed. Narrow the group or reframe the problem.';
+ if(!gates()[3].ok)return'Sharpen who benefits and which focus area you advance.';
+ if(s.evidenced<70)return'Upgrade the evidence behind your highest-weight Assumed ratings.';
+ return'Build your pitch around the data, and test the smallest version.'}
+function draftStatement(){const f=c.f,cl=s=>(s||'').trim().replace(/[.\s]+$/,''),lc=s=>{s=cl(s);return s?s[0].toLowerCase()+s.slice(1):s};
+ let s=cl(f.who)?cl(f.who)+(cl(f.what)?': '+lc(f.what):''):cl(f.what);
+ if(cl(f.where))s+=(s?'. This happens ':'It happens ')+lc(f.where);if(cl(f.why))s+=(s?'. It matters because ':'')+lc(f.why);return s?s+'.':''}
+function checks(){const f=c.f,o=[],who=(f.who||'').toLowerCase();
+ if(who&&/\b(everyone|anyone|people|users|students|businesses|companies)\b/.test(who)&&who.split(/\s+/).length<6)o.push('Narrow "who" to a group where you could name ten real people.');
+ if(/\b(app|platform|ai|software|tool|saas|website|chatbot|blockchain|dashboard)\b/i.test((f.what||'')+' '+(f.why||'')))o.push('Describe the struggle, not a solution. Take product words out of "what" and "why".');
+ if((f.cost||'').trim()&&!/\d/.test(f.cost))o.push('Put a number on the cost of the problem.');return o}
+function progress(st){let d=0,t=0;(st.fields||[]).forEach(fd=>{t++;if(fd.t==='counters')d+=c.log.interviewed>0;else if(fd.t==='data')d+=srcCount()>0;else if(fd.t==='multi')d+=c.pathways.length>0;else if(fd.t==='plan')d+=!!(c.f.p30||'').trim();else d+=!!String(c.f[fd.k]??'').trim()});(st.crit||[]).forEach(k=>{t++;d+=!!c.scores[k]});return{d,t}}
+const missing=()=>STEPS.flatMap(st=>(st.fields||[]).filter(fd=>fd.req&&!String(c.f[fd.k]||'').trim()).map(fd=>({st,fd})));
+
+/* ---------- rendering ---------- */
+const main=document.getElementById('main');let cur='basics';
+function field(fd){const v=c.f[fd.k]??'',L=`<label for="f_${fd.k}">${esc(fd.label)}${fd.req?' <span class="req">*</span>':''}</label>`,H=fd.hint?`<p class="hint">${esc(fd.hint)}</p>`:'';
+ if(fd.t==='textarea')return`<div class="f">${L}${H}<textarea id="f_${fd.k}" data-k="${fd.k}" placeholder="${esc(fd.ph||'')}">${esc(v)}</textarea>${fd.draft?'<div class="row" style="margin-top:8px"><button type="button" class="ghost" data-act="draft">Draft from answers above</button></div>':''}</div>`;
+ if(fd.t==='select')return`<div class="f">${L}${H}<select id="f_${fd.k}" data-k="${fd.k}"><option value="">Choose one</option>${fd.opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+ if(fd.t==='multi')return`<div class="f"><span class="lab">${esc(fd.label)}</span>${H}<div class="chips">${fd.opts.map((o,i)=>`<label><input type="checkbox" data-multi="${i}"${c.pathways.includes(i)?' checked':''}> ${i+1}. ${esc(o)}</label>`).join('')}</div></div>`;
+ if(fd.t==='counters')return`<div class="f"><span class="lab">${esc(fd.label)}</span><div class="counters">${fd.items.map(([k,l,s])=>`<div class="counter"><b>${l}</b><small>${s}</small><input type="number" min="0" inputmode="numeric" aria-label="${l}" data-log="${k}" value="${+c.log[k]||0}"></div>`).join('')}</div></div>`;
+ if(fd.t==='data')return`<div class="f"><span class="lab">${esc(fd.label)}</span>${H}<div id="dps">${c.data.map((d,i)=>`<div class="dp"><input aria-label="Figure" placeholder="Figure, e.g. 38%" data-dp="${i}" data-dk="fig" value="${esc(d.fig)}"><input aria-label="What it shows" placeholder="What it shows" data-dp="${i}" data-dk="what" value="${esc(d.what)}"><input aria-label="Source" placeholder="Source and year, or link" data-dp="${i}" data-dk="src" value="${esc(d.src)}"><button type="button" class="ghost" aria-label="Remove row" data-act="rmdp" data-i="${i}">✕</button></div>`).join('')}</div><button type="button" class="ghost" data-act="adddp">Add a data point</button></div>`;
+ if(fd.t==='plan')return`<div class="f"><span class="lab">90-day plan</span><div class="grid2">${[['p30','Next 30 days'],['p60','Days 31 to 60'],['p90','Days 61 to 90']].map(([k,l])=>`<div class="f"><label for="f_${k}" style="font-weight:500">${l}</label><textarea id="f_${k}" data-k="${k}">${esc(c.f[k]||'')}</textarea></div>`).join('')}</div></div>`;
+ return`<div class="f">${L}${H}<input id="f_${fd.k}" type="${fd.t==='email'?'email':'text'}" data-k="${fd.k}" placeholder="${esc(fd.ph||'')}" value="${esc(v)}"></div>`}
+function crit(k){const r=C.find(x=>x.k===k),s=+c.scores[k]||0,cf=+c.conf[k]||0;
+ return`<div class="crit" id="c_${k}"><h3>${esc(r.name)} <span class="tag">${esc(r.p)}</span><small style="font:500 13px Inter;color:var(--mute)">weight ${r.w}</small></h3><p class="q">${esc(r.q)}</p>
+ <div class="scale" role="radiogroup" aria-label="${esc(r.name)}">${r.a.map((a,i)=>`<button type="button" role="radio" aria-checked="${s===i+1}" class="${s===i+1?'on':''}" data-rate="${k}" data-v="${i+1}"><b>${i+1}</b>${esc(a)}</button>`).join('')}</div>
+ <div class="ev"><span>Evidence:</span>${LEVELS.map((l,i)=>`<button type="button" title="${l.d}" class="${cf===i?'on':''}" data-conf="${k}" data-v="${i}">${l.n}</button>`).join('')}</div></div>`}
+function nav(){document.getElementById('steps').innerHTML=STEPS.map(st=>{const p=st.fields?progress(st):null;return`<a href="#${st.id}" class="${st.id===cur?'on':''}"${st.id===cur?' aria-current="step"':''}>${esc(st.title)}${p?`<small>${p.d}/${p.t}</small>`:''}</a>`}).join('')}
+function panel(){const s=score(),v=verdict(),g=gates();
+ document.getElementById('score').innerHTML=`<div class="verd"><small>Verdict</small><div class="v">${v.n}</div><p>${esc(v.d)}</p></div>
+ <div class="nums"><div><b>${s.evidenced}</b><span>Evidenced score</span></div><div><b>${s.claimed}</b><span>Claimed score</span></div></div>
+ <div class="lens">${lensScores().map(l=>`<div class="lrow"><span>${SHORT[l.k]}</span><div class="bar" title="Claimed ${l.claimed}, evidenced ${l.evidenced}"><i style="width:${l.claimed}%"></i><i style="width:${l.evidenced}%"></i></div><em>${l.evidenced}</em></div>`).join('')}<div class="hint" style="margin-top:6px">Dark bar: evidenced. Light bar: claimed.</div></div>
+ <div class="gates"><b>Gates ${g.filter(x=>x.ok).length}/5</b>${g.map(x=>`<div><span class="${x.ok?'ok':'no'}">${x.ok?'✓':'○'}</span><span title="${esc(x.d)}">${x.n}</span></div>`).join('')}<p class="hint" style="margin:8px 0 0"><b>Next:</b> ${esc(nextStep())}</p></div>`}
+function stepNav(i){const p=STEPS[i-1],n=STEPS[i+1];return`<div class="navbtn">${p?`<a class="btn" href="#${p.id}">Back: ${esc(p.title)}</a>`:'<span></span>'}${n?`<a class="btn pri" href="#${n.id}">Next: ${esc(n.title)}</a>`:''}</div>`}
+function render(){const i=STEPS.findIndex(s=>s.id===cur),st=STEPS[i];let h=`<h2>${esc(st.title)}</h2><p class="intro">${esc(st.intro)}</p>`;
+ if(c.example)h=`<div class="note">You are looking at a worked example with illustrative figures. Use <b>Start fresh</b> at the top for your own canvas.</div>`+h;
+ if(st.fields)h+=st.fields.map(field).join('')+(st.crit?`<h3 style="font-size:24px;margin:30px 0 4px">Rate this section</h3><p class="hint">Pick the description that is true today, then tag how you know.</p>`+st.crit.map(crit).join(''):'');
+ if(st.id==='scorecard'){const s=score(),v=verdict();h+=`<div class="row" style="gap:28px;margin-bottom:18px"><div><div class="big">${s.evidenced}</div><span class="hint">Evidenced score</span></div><div><div class="big" style="color:var(--mute)">${s.claimed}</div><span class="hint">Claimed score</span></div><div><div class="big" style="font-size:clamp(28px,4vw,40px)">${v.n}</div><span class="hint">${esc(v.d)}</span></div></div>
+ <table><thead><tr><th>Criterion</th><th>Pillar</th><th>Weight</th><th>Rating</th><th>Evidence</th></tr></thead><tbody>${C.map(r=>`<tr><td><a href="#${STEPS.find(x=>(x.crit||[]).includes(r.k)).id}">${esc(r.name)}</a></td><td>${esc(r.p)}</td><td class="n">${r.w}</td><td class="n">${c.scores[r.k]?c.scores[r.k]+'/5':'—'}</td><td>${c.scores[r.k]?LEVELS[+c.conf[r.k]||0].n:''}</td></tr>`).join('')}</tbody></table>
+ <h3 style="font-size:22px;margin:28px 0 8px">Gates</h3><table><tbody>${gates().map(g=>`<tr><td class="${g.ok?'ok':'no'}" style="width:2em">${g.ok?'✓':'○'}</td><td><b>${g.n}</b><br><span class="hint">${esc(g.d)}</span></td></tr>`).join('')}</tbody></table>
+ <h3 style="font-size:22px;margin:28px 0 8px">How the verdict works</h3><ul class="list"><li><b>Pitch-ready:</b> all five gates pass and the evidenced score is 70 or more.</li><li><b>Gather evidence:</b> claimed score of 65 or more, with gates still open.</li><li><b>Reframe:</b> severity of 2 or less, or a claimed score between 45 and 64.</li><li><b>Rethink:</b> claimed score under 45.</li></ul><p class="hint">Weights favour the problem itself: need and evidence plus Progress for All make up about half of the score.</p>`}
+ if(st.id==='review'){const m=missing(),u=C.filter(r=>!c.scores[r.k]),ck=checks();
+ h+=m.length||u.length||ck.length?`<div class="note"><b>Before you submit</b>${m.length?`<p style="margin:6px 0 0">Required fields still empty:</p><ul class="list">${m.map(x=>`<li><a href="#${x.st.id}">${esc(x.st.title)}</a>: ${esc(x.fd.label)}</li>`).join('')}</ul>`:''}${u.length?`<p style="margin:6px 0 0">Unrated: ${u.map(r=>esc(r.name)).join(', ')}.</p>`:''}${ck.length?`<ul class="list">${ck.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:`<div class="note">Everything required is filled in and every criterion is rated.</div>`;
+ h+=`<div class="row"><button type="button" class="pri" data-act="pdf" id="pdfBtn">Download PDF</button><button type="button" class="ghost" data-act="export">Export file</button><button type="button" class="ghost" data-act="import">Import file</button><button type="button" class="ghost" data-act="reset">Clear canvas</button></div><p class="hint" style="margin-top:12px">Canvas ID ${esc(c.id)}. The export file lets you move your canvas to another device or share it with your team.</p>`}
+ main.innerHTML=h+stepNav(i);nav();panel()}
+function go(){const id=location.hash.slice(1);if(id==='example'){load(example());history.replaceState(null,'','#basics');cur='basics'}else cur=STEPS.some(s=>s.id===id)?id:'basics';render();scrollTo(0,0)}
+const load=o=>{c=o;save();};
+
+/* ---------- events ---------- */
+main.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.k){c.f[d.k]=t.value}else if(d.log!==undefined){c.log[d.log]=Math.max(0,parseInt(t.value)||0)}else if(d.dp!==undefined){c.data[+d.dp][d.dk]=t.value}else if(d.multi!==undefined){const i=+d.multi;c.pathways=t.checked?[...new Set([...c.pathways,i])].sort():c.pathways.filter(x=>x!==i)}else return;
+ save();nav();panel()});
+main.addEventListener('change',e=>{if(e.target.dataset.k&&e.target.tagName==='SELECT'){save();nav();panel()}});
+main.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.rate){c.scores[d.rate]=+d.v;save();const el=document.getElementById('c_'+d.rate);el.outerHTML=crit(d.rate);nav();panel();return}
+ if(d.conf){c.conf[d.conf]=+d.v;save();document.getElementById('c_'+d.conf).outerHTML=crit(d.conf);panel();return}
+ if(d.act==='draft'){const s=draftStatement();if(!s)return toast('Answer who, what, where and why first.');c.f.statement=s;save();document.getElementById('f_statement').value=s;nav();toast('Draft added. Now sharpen it.')}
+ if(d.act==='adddp'){c.data.push({fig:'',what:'',src:''});save();render()}
+ if(d.act==='rmdp'){c.data.splice(+d.i,1);if(!c.data.length)c.data.push({fig:'',what:'',src:''});save();render()}
+ if(d.act==='reset')document.getElementById('modal').classList.add('show');
+ if(d.act==='export')await offer(`${slug()}.json`,JSON.stringify(c,null,2));
+ if(d.act==='import')document.getElementById('imp').click();
+ if(d.act==='pdf')await makePdf(b)});
+document.getElementById('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.v!==1||!o.f)throw 0;load({...blank(),...o});render();toast('Canvas imported.')}catch(x){toast('That file is not a Problem Canvas export.')}e.target.value=''});
+document.getElementById('mYes').onclick=()=>{load(blank());document.getElementById('modal').classList.remove('show');location.hash='#basics';render();toast('Canvas cleared.')};
+document.getElementById('mNo').onclick=()=>document.getElementById('modal').classList.remove('show');
+document.getElementById('newBtn').onclick=()=>{if(c.example){load(blank());location.hash='#basics';render();toast('New canvas started.')}else document.getElementById('modal').classList.add('show')};
+document.getElementById('exBtn').onclick=()=>{if(!c.example&&Object.values(c.f).some(v=>String(v).trim())){toast('Export or clear your canvas first, so the example does not replace it.');return}load(example());location.hash='#basics';render()};
+addEventListener('hashchange',go);
+const slug=()=>'problem-canvas-'+((c.f.title||'untitled').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'untitled');
+
+/* ---------- saving files ---------- */
+async function offer(name,data){
+ if(window.claude&&window.claude.use){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data});toast('Saved '+name);return}}catch(err){if(err&&err.code==='declined')return;toast('Could not save the file here ('+(err&&err.code||'error')+').');return}}
+ const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Saved '+name)}
+let pm=null;const ld=src=>new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error(src));document.head.appendChild(s)});
+const lib=()=>pm||(pm=ld('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js').then(()=>ld('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js')));
+
+/* ---------- PDF ---------- */
+async function makePdf(b){b.disabled=true;b.textContent='Preparing PDF…';
+ try{await lib();const blob=await new Promise(r=>pdfMake.createPdf(docDef()).getBlob(r));await offer(slug()+'.pdf',blob)}
+ catch(e){toast('The PDF could not be made. Check your connection and try again.')}finally{b.disabled=false;b.textContent='Download PDF'}}
+function docDef(){const Y='#FFE600',K='#111111',G='#5C5C5C',R='#D9D9D4',W=511,s=score(),v=verdict(),f=c.f;
+ const tx=x=>String(x??'').trim(),val=k=>tx(f[k])?{text:tx(f[k]),style:'body'}:{text:'Not provided',style:'empty'};
+ const lab=t=>({text:t.toUpperCase(),style:'lab'});
+ const pair=(l,k)=>({stack:[lab(l),val(k)],margin:[0,0,0,10],unbreakable:true});
+ const bar=(w,cl,ev)=>({canvas:[{type:'rect',x:0,y:0,w,h:7,color:'#EEEEEA'},{type:'rect',x:0,y:0,w:w*cl/100,h:7,color:'#C9C9C2'},{type:'rect',x:0,y:0,w:w*ev/100,h:7,color:K}]});
+ const H=(t,sub)=>[{text:t,style:'h',pageBreak:'before'},sub?{text:sub,style:'sub'}:null].filter(Boolean);
+ const ratings=lens=>{const rs=C.filter(r=>r.lens===lens),ls=score(rs);return[{columns:[{text:'Ratings for this section',style:'lab',width:'*'},{text:`Evidenced ${ls.evidenced} · claimed ${ls.claimed}`,style:'lab',alignment:'right',width:'auto'}],margin:[0,8,0,4]},{table:{widths:[110,'*',52],body:rs.map(r=>{const sc=+c.scores[r.k]||0;return[{text:[{text:r.name+'\n',bold:true},{text:r.p,color:G,fontSize:7.5}]},{text:sc?`${sc}/5 · ${r.a[sc-1]}`:'Not rated',color:sc?K:G},{text:sc?LEVELS[+c.conf[r.k]||0].n:'',alignment:'right'}]})},layout:{hLineColor:R,vLineWidth:()=>0,hLineWidth:()=>.6,paddingTop:()=>5,paddingBottom:()=>5},fontSize:9}]};
+ const g=gates(),L=c.log,dps=c.data.filter(d=>tx(d.fig)||tx(d.what));
+ const content=[
+  {text:'UNSW BENGALURU · INNOVATION & ENTREPRENEURSHIP INCUBATOR',fontSize:8,bold:true,characterSpacing:.6,margin:[0,0,0,28]},
+  {text:'Problem Canvas · Pitch Day',fontSize:11,bold:true},
+  {text:tx(f.title)||'Untitled problem',fontSize:30,bold:true,lineHeight:1.05,margin:[0,6,0,8]},
+  {text:tx(f.oneliner),fontSize:12,margin:[0,0,0,18]},
+  {columns:[[lab('Team'),{text:tx(f.names)||'—',style:'body'}],[lab('Program'),{text:tx(f.program)||'—',style:'body'}],[lab('Industry'),{text:tx(f.industry)||'—',style:'body'}],[lab('Stage'),{text:tx(f.stage)||'—',style:'body'}]],columnGap:12},
+  {columns:[[lab('Focus area'),{text:tx(f.focusarea)||'—',style:'body'}],[lab('Where'),{text:tx(f.geo)||'—',style:'body'}],[lab('Contact'),{text:tx(f.email)||'—',style:'body'}],[lab('Canvas ID'),{text:c.id,style:'body'}]],columnGap:12,margin:[0,8,0,0]},
+  {margin:[0,70,0,0],columns:[{width:190,stack:[lab('Verdict'),{text:v.n,fontSize:26,bold:true},{text:v.d,fontSize:9,color:G,margin:[0,2,0,0]},{columns:[{stack:[{text:String(s.evidenced),fontSize:26,bold:true},{text:'Evidenced score',fontSize:8,color:G}]},{stack:[{text:String(s.claimed),fontSize:26,bold:true,color:G},{text:'Claimed score',fontSize:8,color:G}]}],margin:[0,12,0,0]},{text:'Next: '+nextStep(),fontSize:9,margin:[0,10,0,0]}]},
+   {width:'*',stack:[lab('Score by section (dark: evidenced, light: claimed)'),...lensScores().map(l=>({columns:[{text:LENSES[l.k],width:105,fontSize:9},{width:'*',stack:[bar(150,l.claimed,l.evidenced)],margin:[0,2,0,0]},{text:String(l.evidenced),width:24,alignment:'right',fontSize:9,bold:true}],margin:[0,3,0,3]})),
+    {text:'GATES '+g.filter(x=>x.ok).length+'/5',style:'lab',margin:[0,12,0,2]},...g.map(x=>({text:[{text:x.ok?'PASS  ':'OPEN  ',bold:true,color:x.ok?'#17784C':G},{text:x.n}],fontSize:9,margin:[0,1,0,1]}))]}],columnGap:24},
+  ...H('The problem','Who has it, what it is, when it happens and why it matters.'),
+  {columns:[[pair('Who has this problem','who'),pair('Where and when it happens','where')],[pair('What the problem is','what'),pair('Why it matters and is unsolved','why')]],columnGap:18},
+  {table:{widths:['*'],body:[[{stack:[lab('Problem statement'),val('statement')],fillColor:Y,margin:[8,8,8,8]}]]},layout:'noBorders',margin:[0,6,0,0]},
+  ...H(LENSES.need,'Is the need real, and what does the data say?'),pair('Current alternatives','alternatives'),pair('Cost of the problem','cost'),
+  lab('Key data'),dps.length?{table:{widths:[70,'*',150],body:[['Figure','What it shows','Source'].map(t=>({text:t,bold:true})),...dps.map(d=>[{text:tx(d.fig),bold:true},tx(d.what),{text:tx(d.src)||'No source given',color:tx(d.src)?K:'#B3261E'}])]},layout:{hLineColor:R,vLineWidth:()=>0,hLineWidth:()=>.6,paddingTop:()=>4,paddingBottom:()=>4},fontSize:9,margin:[0,2,0,10]}:{text:'No data points given',style:'empty',margin:[0,0,0,10]},
+  pair('Strongest quote','quote'),lab('Evidence log'),{columns:[['interviewed','Interviewed'],['confirmed','Confirmed the pain'],['paying','Spend on a workaround'],['committed','Committed']].map(([k,l])=>({stack:[{text:String(+L[k]||0),fontSize:20,bold:true},{text:l,fontSize:8,color:G}]})),margin:[0,2,0,6]},ratings('need'),
+  ...H(LENSES.impact,'How solving this advances UNSW\'s strategy, Progress for All.'),
+  {columns:[[lab('Primary focus area'),val('focusarea')],[lab('Impact pathways'),c.pathways.length?{ul:c.pathways.map(i=>PATHWAYS[i]),style:'body'}:{text:'None selected',style:'empty'}]],columnGap:18,margin:[0,0,0,10]},
+  pair('Who benefits','beneficiaries'),pair('Access barriers','barriers'),pair('Outcome to measure','outcome'),pair('Possible harms or trade-offs','harm'),ratings('impact'),
+  ...H(LENSES.industry),pair('Value chain','valuechain'),pair('Stakeholders','stakeholders'),pair('Incumbents and competitors','incumbents'),pair('Partners to bring together','partners'),pair('Regulation','regulation'),pair('Why now','trends'),ratings('industry'),
+  ...H(LENSES.founder),pair('Why you','founderfit'),pair('Team and gaps','team'),pair('Non-obvious insight','insight'),pair('Early signals','signals'),pair('Milestones for a first backer','milestones'),pair('Top risks','risks'),pair('Support needed','support'),ratings('founder'),
+  ...H(LENSES.rd),pair('Technology readiness','trl'),pair('Core technical challenge','techchallenge'),pair('State of the art','sota'),pair('Key unknowns','unknowns'),pair('Data, IP and infrastructure','dataip'),pair('Research to connect with','research'),ratings('rd'),
+  ...H(LENSES.scope),pair('Smallest version','mvp'),{columns:[pair('Out of scope','outscope'),pair('Constraints','constraints')],columnGap:18},{columns:[pair('Next 30 days','p30'),pair('Days 31 to 60','p60'),pair('Days 61 to 90','p90')],columnGap:14},pair('Riskiest assumption','assumption'),pair('Cheapest test','test'),pair('Walk-away criteria','kill'),ratings('scope'),
+  ...H('Scorecard',`Evidenced ${s.evidenced} · claimed ${s.claimed} · verdict ${v.n}`),
+  {table:{headerRows:1,widths:['*',90,34,40,52],body:[['Criterion','Pillar','Weight','Rating','Evidence'].map(t=>({text:t,bold:true})),...C.map(r=>[r.name,r.p,{text:String(r.w),alignment:'right'},{text:c.scores[r.k]?c.scores[r.k]+'/5':'—',alignment:'right'},c.scores[r.k]?LEVELS[+c.conf[r.k]||0].n:''])]},layout:{hLineColor:R,vLineWidth:()=>0,hLineWidth:()=>.6,paddingTop:()=>4,paddingBottom:()=>4},fontSize:9},
+  {text:'GATES',style:'lab',margin:[0,14,0,4]},...g.map(x=>({text:[{text:(x.ok?'PASS  ':'OPEN  '),bold:true,color:x.ok?'#17784C':G},{text:x.n+'. ',bold:true},{text:x.d,color:G}],fontSize:9,margin:[0,2,0,2]})),
+  {text:'For the panel',style:'h',pageBreak:'before',margin:[0,0,0,6]},{text:'Panel members score the pitch on the day. Circle a score from 1 to 5.',style:'sub'},
+  {table:{widths:['*',120],body:[['Problem clearly defined: who, what, where, why','1   2   3   4   5'],['Data shows the problem matters','1   2   3   4   5'],['Advances a Progress for All focus area','1   2   3   4   5'],['Benefits reach people usually left out','1   2   3   4   5'],['Team is credible and the scope is realistic','1   2   3   4   5'],[{text:'Comments',bold:true,margin:[0,0,0,60]},''],[{text:'Panel member and date',bold:true},'']].map(r=>r.map(x=>typeof x==='string'?{text:x,fontSize:9.5}:x))},layout:{hLineColor:R,vLineColor:R,hLineWidth:()=>.6,vLineWidth:()=>.6,paddingTop:()=>8,paddingBottom:()=>8,paddingLeft:()=>8}}];
+ return{pageSize:'A4',pageMargins:[42,42,42,48],info:{title:'Problem Canvas · '+(tx(f.title)||'Untitled')},
+  background:p=>p===1?{canvas:[{type:'rect',x:0,y:0,w:595.28,h:330,color:Y}]}:null,
+  footer:(p,n)=>({columns:[{text:'Problem Canvas · UNSW Bengaluru · '+c.id,color:G},{text:`Page ${p} of ${n}`,alignment:'right',color:G}],fontSize:7.5,margin:[42,16,42,0]}),
+  content,defaultStyle:{font:'Roboto',fontSize:10,color:K,lineHeight:1.25},
+  styles:{h:{fontSize:20,bold:true,margin:[0,0,0,2]},sub:{fontSize:9.5,color:G,margin:[0,0,0,14]},lab:{fontSize:7,bold:true,color:G,characterSpacing:.5,margin:[0,0,0,2]},body:{fontSize:10},empty:{fontSize:9,italics:true,color:'#9A9A94'}}}}
+
+/* ---------- worked example (illustrative figures) ---------- */
+function example(){const e=blank();e.example=true;e.f={title:'Missed diabetes follow-ups at urban health centres',oneliner:'Patients with type 2 diabetes stop coming back after their first visit, and nobody notices until they are in hospital.',names:'Example Team',program:'Worked example',industry:'Health and wellbeing',stage:'Interviewing people',geo:'Bengaluru first, then urban Karnataka',
+ who:'Adults aged 35 to 60 diagnosed with type 2 diabetes at government urban primary health centres in Bengaluru, many of them daily-wage or domestic workers.',what:'They miss their three-monthly follow-up, run out of medicine and stop checking their sugar levels.',where:'In the weeks after a first or second visit, when a clinic day clashes with a working day and nobody reminds them.',why:'Uncontrolled diabetes leads to costly complications later. Clinics track visits on paper, so staff cannot see who has dropped out until it is too late.',
+ alternatives:'Paper registers, occasional calls from ASHA workers when they have time, and family members reminding each other.',cost:'Patients we spoke to lose about one day\'s wage per visit; one complication admission can cost a family months of income (to verify).',quote:'"I go when I feel unwell. On working days the queue is too long."',
+ focusarea:'Healthy lives',beneficiaries:'Low-income patients who lose wages to attend clinics, and women who manage the family\'s care.',barriers:'Basic phones only, Kannada-first, little time off work.',outcome:'Share of patients attending their three-month follow-up: baseline from clinic registers, target a 20-point rise.',harm:'Extra load on already stretched clinic staff; patient data privacy.',
+ valuechain:'State health department funds the centres; doctors and ASHA workers deliver care; patients pay little in cash but a lot in time.',stakeholders:'Medical officer (decision maker), ASHA workers (daily users), ward health committee (influencer).',incumbents:'Paper registers, a state health app focused on reporting rather than reminders, and private chronic-care apps for wealthier patients.',partners:'One primary health centre, a local NGO running diabetes camps, and a public health researcher.',regulation:'Patient data rules apply; any pilot needs the medical officer\'s approval.',trends:'Almost every patient now has a phone, and voice messages in local languages are cheap to send.',
+ founderfit:'One team member\'s parent is a patient at one of these centres.',team:'Three first-year students. Gap: someone with public health experience.',insight:'Patients do not forget; they skip because the visit costs a day\'s wage. Fixing the timing matters more than reminding.',signals:'Eleven interviews; one medical officer agreed to share anonymised visit counts.',milestones:'A four-week pilot at one centre, with follow-up rates before and after.',risks:'Access to clinic data; staff time; patients changing phone numbers.',support:'Introduction to a public health mentor, and ethics guidance for the pilot.',
+ trl:TRL[9],techchallenge:'Matching paper register entries to phone numbers reliably.',sota:'Reminder systems exist but assume smartphones and English.',unknowns:'Whether timing changes beat reminders; how often numbers change.',dataip:'Anonymised visit counts from one centre.',research:'Public health and behavioural science researchers.',
+ mvp:'Manually call 30 patients the week before their follow-up and offer an early-morning slot.',outscope:'Building an app, medicine delivery, integration with state systems.',constraints:'Three students, part-time during semester, exams in April.',p30:'Finish 20 interviews and get clinic approval.',p60:'Run manual calls for 30 patients.',p90:'Compare follow-up rates with the clinic\'s baseline.',assumption:'An early or flexible slot makes patients far more likely to return.',test:'Offer early slots to 10 patients this month and count returns.',kill:'If returns do not rise by at least 10 points, reframe the problem.'};
+ e.data=[{fig:'Example: 4 in 10',what:'Patients who missed their last follow-up, from one clinic register',src:'Illustrative. Replace with your own source.'},{fig:'Example: 1 day',what:'Wages lost per clinic visit, from interviews',src:'Our 11 interviews'}];
+ e.pathways=[1,2];e.log={interviewed:11,confirmed:8,paying:6,committed:1};
+ e.scores={pain:4,freq:3,data:3,spend:3,focus:4,incl:4,measure:3,reach:4,convene:3,reg:3,edge:3,signal:2,drive:4,feas:4,novel:2,speed:4,fit:4};e.conf={pain:1,freq:1,data:2,spend:1,focus:2,incl:1,reach:1,convene:1,edge:1,signal:2,feas:2,speed:2,fit:2};return e}
+
+go();
+}
+</script>
+</body>
+</html>

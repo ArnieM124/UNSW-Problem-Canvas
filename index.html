@@ -208,7 +208,7 @@ const KEY='unswb-problem-canvas-v1';
 const mkId=()=>{const d=new Date(),ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=ch[Math.floor(Math.random()*ch.length)];return'PC-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+'-'+s};
 const blank=()=>({v:1,id:mkId(),created:new Date().toISOString(),f:{},data:[{fig:'',what:'',src:''}],pathways:[],log:{interviewed:0,confirmed:0,paying:0,committed:0},scores:{},conf:{}});
 let c;try{c=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!c||c.v!==1)c=blank();
+if(!c||c.v!==1||!c.f)c=blank();
 const save=()=>{c.updated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)};
@@ -283,6 +283,14 @@ function render(){const i=STEPS.findIndex(s=>s.id===cur),st=STEPS[i];let h=`<h2>
  main.innerHTML=h+stepNav(i);nav();panel()}
 function go(){const id=location.hash.slice(1);if(id==='example'){load(example());history.replaceState(null,'','#basics');cur='basics'}else cur=STEPS.some(s=>s.id===id)?id:'basics';render();scrollTo(0,0)}
 const load=o=>{c=o;save();};
+/* Imported files come from other people: keep only known keys with safe types. */
+function clean(o){const b=blank(),str=v=>typeof v==='string'?v.slice(0,5000):'',int=(v,lo,hi)=>{v=parseInt(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):0};
+ STEPS.forEach(st=>(st.fields||[]).forEach(fd=>{if(fd.k&&typeof o.f[fd.k]==='string')b.f[fd.k]=str(o.f[fd.k])}));['p30','p60','p90'].forEach(k=>b.f[k]=str(o.f[k]));
+ if(Array.isArray(o.data)&&o.data.length)b.data=o.data.slice(0,30).map(d=>({fig:str(d&&d.fig),what:str(d&&d.what),src:str(d&&d.src)}));
+ b.pathways=Array.isArray(o.pathways)?[...new Set(o.pathways.map(x=>int(x,0,PATHWAYS.length-1)))]:[];
+ Object.keys(b.log).forEach(k=>b.log[k]=int(o.log&&o.log[k],0,1e6));
+ C.forEach(r=>{const s=int(o.scores&&o.scores[r.k],0,5);if(s)b.scores[r.k]=s;const f=int(o.conf&&o.conf[r.k],0,LEVELS.length-1);if(f)b.conf[r.k]=f});
+ if(typeof o.id==='string'&&/^PC-\d{4}-[A-Z0-9]{4}$/.test(o.id))b.id=o.id;return b}
 
 /* ---------- events ---------- */
 main.addEventListener('input',e=>{const t=e.target,d=t.dataset;
@@ -299,7 +307,7 @@ main.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
  if(d.act==='export')await offer(`${slug()}.json`,JSON.stringify(c,null,2));
  if(d.act==='import')document.getElementById('imp').click();
  if(d.act==='pdf')await makePdf(b)});
-document.getElementById('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.v!==1||!o.f)throw 0;load({...blank(),...o});render();toast('Canvas imported.')}catch(x){toast('That file is not a Problem Canvas export.')}e.target.value=''});
+document.getElementById('imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.v!==1||!o.f||typeof o.f!=='object')throw 0;load(clean(o));render();toast('Canvas imported.')}catch(x){toast('That file is not a Problem Canvas export.')}e.target.value=''});
 document.getElementById('mYes').onclick=()=>{load(blank());document.getElementById('modal').classList.remove('show');location.hash='#basics';render();toast('Canvas cleared.')};
 document.getElementById('mNo').onclick=()=>document.getElementById('modal').classList.remove('show');
 document.getElementById('newBtn').onclick=()=>{if(c.example){load(blank());location.hash='#basics';render();toast('New canvas started.')}else document.getElementById('modal').classList.add('show')};
